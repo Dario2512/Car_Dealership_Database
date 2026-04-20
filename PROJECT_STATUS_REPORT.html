@@ -177,6 +177,29 @@
             color: #666;
         }
         
+        .visualization {
+            margin: 25px 0;
+            text-align: center;
+            padding: 15px;
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+        }
+        
+        .visualization img {
+            max-width: 100%;
+            height: auto;
+            display: inline-block;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .visualization-caption {
+            font-size: 12px;
+            color: #666;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        
         @media print {
             body {
                 background-color: white;
@@ -189,6 +212,9 @@
                 page-break-after: avoid;
             }
             .feature {
+                page-break-inside: avoid;
+            }
+            .visualization {
                 page-break-inside: avoid;
             }
         }
@@ -227,6 +253,11 @@
             </ul>
         </div>
         
+        <div class="visualization">
+            <img src="visualizations/01_schema_diagram.png" alt="Database Schema Diagram">
+            <p class="visualization-caption">Figure 1: Database Schema Diagram - Shows relationships between Manufacturers, Car_Models, Inventory, and Sales tables</p>
+        </div>
+        
         <div class="feature">
             <strong><span class="checkmark">✅</span> 2. Data Generation & Population</strong>
             <ul>
@@ -244,6 +275,11 @@
                 <li><strong>Composite Indexes:</strong> Model+Status and Model+Price indexes optimize multi-filter queries and joined operations</li>
                 <li><strong>Acquisition Date Index:</strong> Supports time-based queries for recently acquired inventory analysis</li>
             </ul>
+        </div>
+        
+        <div class="visualization">
+            <img src="visualizations/06_index_types.png" alt="Index Types & Use Cases">
+            <p class="visualization-caption">Figure 2: Index Types & Performance Impact - Visual breakdown of 5 index strategies and their optimization benefits</p>
         </div>
         
         <div class="feature">
@@ -273,6 +309,21 @@
                 <li>Price category analysis (Budget/Mid-Range/Premium/Luxury) with statistical aggregations</li>
                 <li>High-performance vehicle search (400+ horsepower, $75K+) for premium market targeting</li>
             </ul>
+        </div>
+        
+        <div class="visualization">
+            <img src="visualizations/03_inventory_distribution.png" alt="Inventory Distribution by Manufacturer">
+            <p class="visualization-caption">Figure 3: Inventory Distribution - Breakdown of 5,000 vehicles across 15 manufacturers</p>
+        </div>
+        
+        <div class="visualization">
+            <img src="visualizations/05_price_distribution.png" alt="Price Distribution Histogram">
+            <p class="visualization-caption">Figure 4: Price Distribution - Histogram showing vehicle price ranges ($20K-$300K)</p>
+        </div>
+        
+        <div class="visualization">
+            <img src="visualizations/04_status_breakdown.png" alt="Inventory Status Breakdown">
+            <p class="visualization-caption">Figure 5: Inventory Status - Available vs Reserved vehicle counts</p>
         </div>
         
         <!-- Performance Results -->
@@ -309,6 +360,11 @@
             </tbody>
         </table>
         
+        <div class="visualization">
+            <img src="visualizations/02_performance_improvement.png" alt="Performance Improvement Chart">
+            <p class="visualization-caption">Figure 6: Index Performance Gains - Comparison of query execution times with and without indexes</p>
+        </div>
+        
         <!-- Technical Specifications -->
         <h2>Technical Specifications</h2>
         
@@ -335,6 +391,12 @@
                 <li>Transaction and concurrency control examples</li>
                 <li>Analytical business queries with detailed comments</li>
             </ul>
+        </div>
+        
+        <!-- Statistics Summary Visualization -->
+        <div class="visualization">
+            <img src="visualizations/07_statistics_summary.png" alt="Database Statistics Summary">
+            <p class="visualization-caption">Figure 7: Key Database Statistics - Summary of tables, records, indexes, and performance metrics</p>
         </div>
         
         <!-- Conclusion -->
