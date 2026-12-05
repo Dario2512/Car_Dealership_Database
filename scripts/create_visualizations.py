@@ -9,11 +9,14 @@ import matplotlib.patches as mpatches
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 import numpy as np
 import os
+from pathlib import Path
 
-# Create output directory
-output_dir = "visualizations"
-if not os.path.exists(output_dir):
-    os.makedirs(output_dir)
+# Resolve output directory relative to project root (script will be moved to `scripts/`)
+SCRIPT_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = SCRIPT_DIR.parent
+OUTPUT_DIR = PROJECT_ROOT / 'outputs' / 'visualizations'
+os.makedirs(OUTPUT_DIR, exist_ok=True)
+output_dir = str(OUTPUT_DIR)
 
 # Set style
 plt.style.use('seaborn-v0_8-darkgrid')

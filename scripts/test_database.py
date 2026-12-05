@@ -5,15 +5,21 @@ Interactive testing script for Car Dealership Database
 
 import sqlite3
 import os
+from pathlib import Path
 
 def run_tests():
-    db_path = "/Users/dariofriskan/Desktop/Lucruri/Master/AD/AD Project/car_dealership.db"
-    
-    if not os.path.exists(db_path):
-        print("❌ Database not found!")
+    # Resolve project-relative path (script will be moved to `scripts/`)
+    SCRIPT_DIR = Path(__file__).resolve().parent
+    PROJECT_ROOT = SCRIPT_DIR.parent
+    DATA_DIR = PROJECT_ROOT / 'data'
+
+    db_path = DATA_DIR / 'car_dealership.db'
+
+    if not db_path.exists():
+        print(f"❌ Database not found at {db_path}!")
         return
-    
-    conn = sqlite3.connect(db_path)
+
+    conn = sqlite3.connect(str(db_path))
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
     

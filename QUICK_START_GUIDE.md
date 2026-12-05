@@ -2,7 +2,7 @@
 
 ## Database Status: ✅ READY FOR TESTING
 
-**Location:** `/Users/dariofriskan/Desktop/Lucruri/Master/AD/AD Project/car_dealership.db`
+**Location:** `data/car_dealership.db`
 
 ---
 
@@ -23,7 +23,7 @@
 ### **Method 1: Interactive Terminal (Easiest)**
 
 ```bash
-sqlite3 "/Users/dariofriskan/Desktop/Lucruri/Master/AD/AD Project/car_dealership.db"
+sqlite3 data/car_dealership.db
 ```
 
 Then type SQL commands directly:
@@ -39,7 +39,7 @@ Type `.quit` to exit.
 ### **Method 2: Run Python Test Script**
 
 ```bash
-python3 "/Users/dariofriskan/Desktop/Lucruri/Master/AD/AD Project/test_database.py"
+python3 scripts/test_database.py
 ```
 
 This runs 7 comprehensive tests showing:
@@ -56,7 +56,7 @@ This runs 7 comprehensive tests showing:
 ### **Method 3: Run Single Query**
 
 ```bash
-sqlite3 "/Users/dariofriskan/Desktop/Lucruri/Master/AD/AD Project/car_dealership.db" "SELECT COUNT(*) FROM Inventory;"
+sqlite3 data/car_dealership.db "SELECT COUNT(*) FROM Inventory;"
 ```
 
 ---

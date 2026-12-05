@@ -139,12 +139,15 @@
         .code-block {
             background-color: #1e293b;
             color: #e2e8f0;
-            padding: 15px;
+            padding: 20px;
             border-radius: 4px;
             font-family: 'Courier New', monospace;
             font-size: 12px;
             overflow-x: auto;
             margin: 15px 0;
+            white-space: pre;
+            line-height: 1.5;
+            border-left: 4px solid #0284c7;
         }
         
         .status-badge {
@@ -254,7 +257,7 @@
         </div>
         
         <div class="visualization">
-            <img src="visualizations/01_schema_diagram.png" alt="Database Schema Diagram">
+            <img src="outputs/visualizations/01_schema_diagram.png" alt="Database Schema Diagram">
             <p class="visualization-caption">Figure 1: Database Schema Diagram - Shows relationships between Manufacturers, Car_Models, Inventory, and Sales tables</p>
         </div>
         
@@ -278,7 +281,7 @@
         </div>
         
         <div class="visualization">
-            <img src="visualizations/06_index_types.png" alt="Index Types & Use Cases">
+            <img src="outputs/visualizations/06_index_types.png" alt="Index Types & Use Cases">
             <p class="visualization-caption">Figure 2: Index Types & Performance Impact - Visual breakdown of 5 index strategies and their optimization benefits</p>
         </div>
         
@@ -312,17 +315,17 @@
         </div>
         
         <div class="visualization">
-            <img src="visualizations/03_inventory_distribution.png" alt="Inventory Distribution by Manufacturer">
+            <img src="outputs/visualizations/03_inventory_distribution.png" alt="Inventory Distribution by Manufacturer">
             <p class="visualization-caption">Figure 3: Inventory Distribution - Breakdown of 5,000 vehicles across 15 manufacturers</p>
         </div>
         
         <div class="visualization">
-            <img src="visualizations/05_price_distribution.png" alt="Price Distribution Histogram">
+            <img src="outputs/visualizations/05_price_distribution.png" alt="Price Distribution Histogram">
             <p class="visualization-caption">Figure 4: Price Distribution - Histogram showing vehicle price ranges ($20K-$300K)</p>
         </div>
         
         <div class="visualization">
-            <img src="visualizations/04_status_breakdown.png" alt="Inventory Status Breakdown">
+            <img src="outputs/visualizations/04_status_breakdown.png" alt="Inventory Status Breakdown">
             <p class="visualization-caption">Figure 5: Inventory Status - Available vs Reserved vehicle counts</p>
         </div>
         
@@ -361,10 +364,28 @@
         </table>
         
         <div class="visualization">
-            <img src="visualizations/02_performance_improvement.png" alt="Performance Improvement Chart">
+            <img src="outputs/visualizations/02_performance_improvement.png" alt="Performance Improvement Chart">
             <p class="visualization-caption">Figure 6: Index Performance Gains - Comparison of query execution times with and without indexes</p>
         </div>
         
+        <!-- Benchmarks & Evidence -->
+        <h2>Benchmarks & Evidence</h2>
+
+        <div class="feature">
+            <strong>Benchmark Files:</strong>
+            <ul>
+                <li><a href="outputs/benchmarks/sqlite_benchmark_results.txt">outputs/benchmarks/sqlite_benchmark_results.txt</a></li>
+                <li><a href="outputs/benchmarks/stress_test_results.txt">outputs/benchmarks/stress_test_results.txt</a></li>
+                <li><a href="sql/CarDealership_Database.sql.sqlite">sql/CarDealership_Database.sql.sqlite (appended EXPLAINs & timings)</a></li>
+            </ul>
+        </div>
+
+        <div class="code-block">-- Key stress test metrics (SQLite, 100k Inventory)
+Reads: total 1600 samples — mean 0.011424s, median 0.000350s
+Mixed ops: total 800 samples — mean 0.004963s, median 0.000019s
+Cold read sample: 0.002484s
+Warm read sample: 0.001222s</div>
+
         <!-- Technical Specifications -->
         <h2>Technical Specifications</h2>
         
@@ -382,7 +403,8 @@
         
         <h3>Table Definitions</h3>
         
-        <div class="code-block">CREATE TABLE Manufacturers (
+        <div class="code-block">-- Create Manufacturers Table
+CREATE TABLE Manufacturers (
     manufacturer_id INTEGER PRIMARY KEY AUTOINCREMENT,
     manufacturer_name TEXT NOT NULL UNIQUE,
     country TEXT,
@@ -390,6 +412,8 @@
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
+
+-- Create Car_Models Table
 CREATE TABLE Car_Models (
     model_id INTEGER PRIMARY KEY AUTOINCREMENT,
     manufacturer_id INTEGER NOT NULL,
@@ -404,6 +428,8 @@ CREATE TABLE Car_Models (
     UNIQUE(manufacturer_id, model_name, model_year)
 );
 
+
+-- Create Inventory Table
 CREATE TABLE Inventory (
     inventory_id INTEGER PRIMARY KEY AUTOINCREMENT,
     model_id INTEGER NOT NULL,
@@ -418,6 +444,8 @@ CREATE TABLE Inventory (
     FOREIGN KEY (model_id) REFERENCES Car_Models(model_id)
 );
 
+
+-- Create Sales Table
 CREATE TABLE Sales (
     sale_id INTEGER PRIMARY KEY AUTOINCREMENT,
     inventory_id INTEGER NOT NULL UNIQUE,
@@ -434,24 +462,33 @@ CREATE TABLE Sales (
         <div class="code-block">WITH RECURSIVE cnt(x) AS (
     SELECT 1
     UNION ALL
-    SELECT x+1 FROM cnt
+    SELECT x + 1 FROM cnt
     WHERE x < 5000
 )
-INSERT INTO Inventory (model_id, vin, color, mileage, price, status, acquisition_date)
+INSERT INTO Inventory 
+    (model_id, vin, color, mileage, price, status, acquisition_date)
 SELECT 
-    ((x-1) % 40) + 1 as model_id,
+    ((x - 1) % 40) + 1 as model_id,
     'VIN' || printf('%015d', x) as vin,
     CASE (x % 10)
-        WHEN 0 THEN 'Red' WHEN 1 THEN 'Blue' WHEN 2 THEN 'Black'
-        WHEN 3 THEN 'White' WHEN 4 THEN 'Silver' WHEN 5 THEN 'Gray'
-        WHEN 6 THEN 'Green' WHEN 7 THEN 'Yellow' WHEN 8 THEN 'Orange'
+        WHEN 0 THEN 'Red'
+        WHEN 1 THEN 'Blue'
+        WHEN 2 THEN 'Black'
+        WHEN 3 THEN 'White'
+        WHEN 4 THEN 'Silver'
+        WHEN 5 THEN 'Gray'
+        WHEN 6 THEN 'Green'
+        WHEN 7 THEN 'Yellow'
+        WHEN 8 THEN 'Orange'
         ELSE 'Brown'
     END as color,
     ((x * 1234) % 200000) as mileage,
     (20000 + ((x * 5678) % 280000)) as price,
     CASE (x % 4)
-        WHEN 0 THEN 'Available' WHEN 1 THEN 'Available'
-        WHEN 2 THEN 'Available' ELSE 'Reserved'
+        WHEN 0 THEN 'Available'
+        WHEN 1 THEN 'Available'
+        WHEN 2 THEN 'Available'
+        ELSE 'Reserved'
     END as status,
     date('now', '-' || ((x % 730)) || ' days') as acquisition_date
 FROM cnt;</div>
@@ -476,10 +513,17 @@ CREATE INDEX idx_inventory_acquisition_date ON Inventory(acquisition_date);</div
         <h3>Test Queries & Analytics</h3>
         
         <div class="code-block">-- Query 1: Top 10 Most Expensive Cars
-SELECT vin, price FROM Inventory ORDER BY price DESC LIMIT 10;
+SELECT 
+    vin, 
+    price 
+FROM Inventory 
+ORDER BY price DESC 
+LIMIT 10;
 
 -- Query 2: Inventory by Manufacturer
-SELECT m.manufacturer_name, COUNT(*) as inventory_count
+SELECT 
+    m.manufacturer_name, 
+    COUNT(*) as inventory_count
 FROM Inventory i
 JOIN Car_Models cm ON i.model_id = cm.model_id
 JOIN Manufacturers m ON cm.manufacturer_id = m.manufacturer_id
@@ -488,27 +532,41 @@ ORDER BY inventory_count DESC;
 
 -- Query 3: Price Category Analysis
 SELECT 
-    CASE WHEN price < 30000 THEN 'Budget'
-         WHEN price < 50000 THEN 'Mid-Range'
-         WHEN price < 100000 THEN 'Premium'
-         ELSE 'Luxury' END as category,
-    COUNT(*) as count, AVG(price) as avg_price,
-    MIN(price) as min_price, MAX(price) as max_price
+    CASE 
+        WHEN price < 30000 THEN 'Budget'
+        WHEN price < 50000 THEN 'Mid-Range'
+        WHEN price < 100000 THEN 'Premium'
+        ELSE 'Luxury' 
+    END as category,
+    COUNT(*) as count, 
+    AVG(price) as avg_price,
+    MIN(price) as min_price, 
+    MAX(price) as max_price
 FROM Inventory
 GROUP BY category
 ORDER BY MIN(price);
 
 -- Query 4: High-Performance Vehicles (400+ HP, $75K+)
-SELECT i.vin, i.price, cm.model_name, cm.horsepower
+SELECT 
+    i.vin, 
+    i.price, 
+    cm.model_name, 
+    cm.horsepower
 FROM Inventory i
 JOIN Car_Models cm ON i.model_id = cm.model_id
-WHERE cm.horsepower > 400 AND i.price > 75000
+WHERE cm.horsepower > 400 
+  AND i.price > 75000
 ORDER BY cm.horsepower DESC
 LIMIT 20;
 
--- Query 5: Index Performance (EXPLAIN QUERY PLAN)
-EXPLAIN QUERY PLAN SELECT * FROM Inventory WHERE price BETWEEN 30000 AND 50000;
-EXPLAIN QUERY PLAN SELECT * FROM Inventory WHERE vin = 'VIN000000000000001';</div>
+-- Query 5: Index Performance Testing (EXPLAIN QUERY PLAN)
+EXPLAIN QUERY PLAN 
+SELECT * FROM Inventory 
+WHERE price BETWEEN 30000 AND 50000;
+
+EXPLAIN QUERY PLAN 
+SELECT * FROM Inventory 
+WHERE vin = 'VIN000000000000001';</div>
         
         <!-- Deliverables -->
         <h2>Deliverable Files</h2>
@@ -528,7 +586,7 @@ EXPLAIN QUERY PLAN SELECT * FROM Inventory WHERE vin = 'VIN000000000000001';</di
         
         <!-- Statistics Summary Visualization -->
         <div class="visualization">
-            <img src="visualizations/07_statistics_summary.png" alt="Database Statistics Summary">
+            <img src="outputs/visualizations/07_statistics_summary.png" alt="Database Statistics Summary">
             <p class="visualization-caption">Figure 7: Key Database Statistics - Summary of tables, records, indexes, and performance metrics</p>
         </div>
         

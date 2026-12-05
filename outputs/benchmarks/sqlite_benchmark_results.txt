@@ -1,0 +1,262 @@
+
+################################################################################
+# SQLite Benchmark Results
+# Generated: 2026-06-01 19:02:40 UTC
+
+SQLite Benchmark Results - 2026-06-01 19:02:40 UTC
+
+-- QUERY: Price range 30k-50k
+-- SQL: SELECT COUNT(*) FROM Inventory WHERE price BETWEEN 30000 AND 50000
+-- EXPLAIN QUERY PLAN:
+--   3 | 0 | 147 | SEARCH Inventory USING COVERING INDEX idx_inventory_price (price>? AND price<?)
+-- TIMINGS (seconds):
+--   runs: ['0.000378', '0.000085', '0.000062', '0.000057', '0.000048']
+--   mean: 0.000126, median: 0.000062, min: 0.000048, max: 0.000378
+
+-- QUERY: VIN exact lookup
+-- SQL: SELECT * FROM Inventory WHERE vin = 'VIN000000000000001'
+-- EXPLAIN QUERY PLAN:
+--   3 | 0 | 39 | SEARCH Inventory USING INDEX sqlite_autoindex_Inventory_1 (vin=?)
+-- TIMINGS (seconds):
+--   runs: ['0.000480', '0.000040', '0.000035', '0.000039', '0.000037']
+--   mean: 0.000127, median: 0.000039, min: 0.000035, max: 0.000480
+
+-- QUERY: Join inventory/models/manufacturers (price>50k & hp>300)
+-- SQL: SELECT COUNT(*) FROM Inventory i JOIN Car_Models cm ON i.model_id = cm.model_id JOIN Manufacturers m ON cm.manufacturer_id = m.manufacturer_id WHERE i.price > 50000 AND cm.horsepower > 300
+-- EXPLAIN QUERY PLAN:
+--   6 | 0 | 202 | SEARCH i USING INDEX idx_inventory_price (price>?)
+--   10 | 0 | 45 | SEARCH cm USING INTEGER PRIMARY KEY (rowid=?)
+--   15 | 0 | 45 | SEARCH m USING INTEGER PRIMARY KEY (rowid=?)
+-- TIMINGS (seconds):
+--   runs: ['0.002664', '0.001087', '0.004294', '0.002261', '0.002586']
+--   mean: 0.002578, median: 0.002586, min: 0.001087, max: 0.004294
+
+-- QUERY: Model+Status filter (model_id=1, Available)
+-- SQL: SELECT COUNT(*) FROM Inventory WHERE model_id = 1 AND status = 'Available'
+-- EXPLAIN QUERY PLAN:
+--   3 | 0 | 53 | SEARCH Inventory USING COVERING INDEX idx_inventory_model_status (model_id=? AND status=?)
+-- TIMINGS (seconds):
+--   runs: ['0.000521', '0.000624', '0.000131', '0.000136', '0.000164']
+--   mean: 0.000315, median: 0.000164, min: 0.000131, max: 0.000624
+
+-- ========================================================================
+-- EXECUTION PLAN COMPARISONS (sqlite, automated run)
+-- Generated: 2026-06-02
+
+-- QUERY A: JOIN syntax (equivalent query - JOIN form)
+-- SQL:
+-- SELECT i.inventory_id, i.price, cm.model_name, m.manufacturer_name
+-- FROM Inventory i
+-- INNER JOIN Car_Models cm ON i.model_id = cm.model_id
+-- INNER JOIN Manufacturers m ON cm.manufacturer_id = m.manufacturer_id
+-- WHERE i.price > 75000 AND i.status = 'Available'
+-- EXPLAIN QUERY PLAN:
+--   (5, 0, 202, 'SEARCH i USING INDEX idx_inventory_price (price>?)')
+--   (11, 0, 45, 'SEARCH cm USING INTEGER PRIMARY KEY (rowid=?)')
+--   (14, 0, 45, 'SEARCH m USING INTEGER PRIMARY KEY (rowid=?)')
+-- TIMINGS (seconds):
+--   runs: ['0.004030', '0.001492', '0.001570', '0.001830', '0.001872']
+--   mean: 0.002159
+
+-- QUERY B: WHERE-style implicit joins (equivalent query - comma join form)
+-- SQL:
+-- SELECT i.inventory_id, i.price, cm.model_name, m.manufacturer_name
+-- FROM Inventory i, Car_Models cm, Manufacturers m
+-- WHERE i.model_id = cm.model_id
+--   AND cm.manufacturer_id = m.manufacturer_id
+--   AND i.price > 75000
+--   AND i.status = 'Available'
+-- EXPLAIN QUERY PLAN:
+--   (5, 0, 202, 'SEARCH i USING INDEX idx_inventory_price (price>?)')
+--   (11, 0, 45, 'SEARCH cm USING INTEGER PRIMARY KEY (rowid=?)')
+--   (14, 0, 45, 'SEARCH m USING INTEGER PRIMARY KEY (rowid=?)')
+-- TIMINGS (seconds):
+--   runs: ['0.001519', '0.001486', '0.001395', '0.001453', '0.001439']
+--   mean: 0.001458
+
+-- QUERY C: Indexed form (should use index)
+-- SQL: SELECT COUNT(*) FROM Inventory WHERE price > 100000 AND status = 'Available'
+-- EXPLAIN QUERY PLAN:
+--   (4, 0, 202, 'SEARCH Inventory USING INDEX idx_inventory_price (price>?)')
+-- TIMINGS (seconds):
+--   runs: ['0.000491', '0.000493', '0.000472', '0.000443', '0.000444']
+--   mean: 0.000469
+
+-- QUERY D: Function-wrapped status (may prevent index use on that column)
+-- SQL: SELECT COUNT(*) FROM Inventory WHERE UPPER(status) = 'AVAILABLE' AND price > 100000
+-- EXPLAIN QUERY PLAN:
+--   (4, 0, 202, 'SEARCH Inventory USING INDEX idx_inventory_price (price>?)')
+-- TIMINGS (seconds):
+--   runs: ['0.000572', '0.000535', '0.000560', '0.000534', '0.000594']
+--   mean: 0.000559
+
+-- Observations:
+-- - Queries A and B produced identical EXPLAIN plans on SQLite (optimizer normalized join forms).
+-- - Query C and D both used the price index in this dataset; wrapping the status with UPPER() did not prevent the index on price from being used.
+-- - Measured timings show small differences; on this dataset (5,000 rows) both forms are fast, but index-aware query design matters more with larger datasets.
+
+
+
+################################################################################
+# SQLite Benchmark Results
+# Generated: 2026-06-02 16:38:01 UTC
+
+SQLite Benchmark Results - 2026-06-02 16:38:01 UTC
+
+-- QUERY: Price range 30k-50k
+-- SQL: SELECT COUNT(*) FROM Inventory WHERE price BETWEEN 30000 AND 50000
+-- EXPLAIN QUERY PLAN:
+--   3 | 0 | 147 | SEARCH Inventory USING COVERING INDEX idx_inventory_price (price>? AND price<?)
+-- TIMINGS (seconds):
+--   runs: ['0.000318', '0.000045', '0.000041', '0.000044', '0.000041']
+--   mean: 0.000098, median: 0.000044, min: 0.000041, max: 0.000318
+
+-- QUERY: VIN exact lookup
+-- SQL: SELECT * FROM Inventory WHERE vin = 'VIN000000000000001'
+-- EXPLAIN QUERY PLAN:
+--   3 | 0 | 39 | SEARCH Inventory USING INDEX sqlite_autoindex_Inventory_1 (vin=?)
+-- TIMINGS (seconds):
+--   runs: ['0.000490', '0.000039', '0.000040', '0.000037', '0.000037']
+--   mean: 0.000129, median: 0.000039, min: 0.000037, max: 0.000490
+
+-- QUERY: Join inventory/models/manufacturers (price>50k & hp>300)
+-- SQL: SELECT COUNT(*) FROM Inventory i JOIN Car_Models cm ON i.model_id = cm.model_id JOIN Manufacturers m ON cm.manufacturer_id = m.manufacturer_id WHERE i.price > 50000 AND cm.horsepower > 300
+-- EXPLAIN QUERY PLAN:
+--   6 | 0 | 202 | SEARCH i USING INDEX idx_inventory_price (price>?)
+--   10 | 0 | 45 | SEARCH cm USING INTEGER PRIMARY KEY (rowid=?)
+--   15 | 0 | 45 | SEARCH m USING INTEGER PRIMARY KEY (rowid=?)
+-- TIMINGS (seconds):
+--   runs: ['0.002576', '0.001020', '0.001003', '0.001059', '0.001009']
+--   mean: 0.001333, median: 0.001020, min: 0.001003, max: 0.002576
+
+-- QUERY: Model+Status filter (model_id=1, Available)
+-- SQL: SELECT COUNT(*) FROM Inventory WHERE model_id = 1 AND status = 'Available'
+-- EXPLAIN QUERY PLAN:
+--   3 | 0 | 53 | SEARCH Inventory USING COVERING INDEX idx_inventory_model_status (model_id=? AND status=?)
+-- TIMINGS (seconds):
+--   runs: ['0.000381', '0.000039', '0.000037', '0.000037', '0.000036']
+--   mean: 0.000106, median: 0.000037, min: 0.000036, max: 0.000381
+
+
+################################################################################
+# SQLite Benchmark Results
+# Generated: 2026-06-02 18:34:20 UTC
+
+SQLite Benchmark Results - 2026-06-02 18:34:20 UTC
+
+-- QUERY: Price range 30k-50k
+-- SQL: SELECT COUNT(*) FROM Inventory WHERE price BETWEEN 30000 AND 50000
+-- EXPLAIN QUERY PLAN:
+--   3 | 0 | 147 | SEARCH Inventory USING COVERING INDEX idx_inventory_price (price>? AND price<?)
+-- TIMINGS (seconds):
+--   runs: ['0.000073', '0.000054', '0.000050', '0.000050', '0.000045']
+--   mean: 0.000054, median: 0.000050, min: 0.000045, max: 0.000073
+
+-- QUERY: VIN exact lookup
+-- SQL: SELECT * FROM Inventory WHERE vin = 'VIN000000000000001'
+-- EXPLAIN QUERY PLAN:
+--   3 | 0 | 39 | SEARCH Inventory USING INDEX sqlite_autoindex_Inventory_1 (vin=?)
+-- TIMINGS (seconds):
+--   runs: ['0.000049', '0.000044', '0.000041', '0.000040', '0.000040']
+--   mean: 0.000043, median: 0.000041, min: 0.000040, max: 0.000049
+
+-- QUERY: Join inventory/models/manufacturers (price>50k & hp>300)
+-- SQL: SELECT COUNT(*) FROM Inventory i JOIN Car_Models cm ON i.model_id = cm.model_id JOIN Manufacturers m ON cm.manufacturer_id = m.manufacturer_id WHERE i.price > 50000 AND cm.horsepower > 300
+-- EXPLAIN QUERY PLAN:
+--   6 | 0 | 202 | SEARCH i USING INDEX idx_inventory_price (price>?)
+--   10 | 0 | 45 | SEARCH cm USING INTEGER PRIMARY KEY (rowid=?)
+--   15 | 0 | 45 | SEARCH m USING INTEGER PRIMARY KEY (rowid=?)
+-- TIMINGS (seconds):
+--   runs: ['0.001129', '0.001080', '0.001213', '0.001096', '0.001030']
+--   mean: 0.001110, median: 0.001096, min: 0.001030, max: 0.001213
+
+-- QUERY: Model+Status filter (model_id=1, Available)
+-- SQL: SELECT COUNT(*) FROM Inventory WHERE model_id = 1 AND status = 'Available'
+-- EXPLAIN QUERY PLAN:
+--   3 | 0 | 53 | SEARCH Inventory USING COVERING INDEX idx_inventory_model_status (model_id=? AND status=?)
+-- TIMINGS (seconds):
+--   runs: ['0.000044', '0.000039', '0.000037', '0.000036', '0.000036']
+--   mean: 0.000039, median: 0.000037, min: 0.000036, max: 0.000044
+
+
+################################################################################
+# SQLite Benchmark Results
+# Generated: 2026-06-02 19:12:17 UTC
+
+SQLite Benchmark Results - 2026-06-02 19:12:17 UTC
+
+-- QUERY: Price range 30k-50k
+-- SQL: SELECT COUNT(*) FROM Inventory WHERE price BETWEEN 30000 AND 50000
+-- EXPLAIN QUERY PLAN:
+--   3 | 0 | 147 | SEARCH Inventory USING COVERING INDEX idx_inventory_price (price>? AND price<?)
+-- TIMINGS (seconds):
+--   runs: ['0.000062', '0.000054', '0.000047', '0.000043', '0.000040']
+--   mean: 0.000049, median: 0.000047, min: 0.000040, max: 0.000062
+
+-- QUERY: VIN exact lookup
+-- SQL: SELECT * FROM Inventory WHERE vin = 'VIN000000000000001'
+-- EXPLAIN QUERY PLAN:
+--   3 | 0 | 39 | SEARCH Inventory USING INDEX sqlite_autoindex_Inventory_1 (vin=?)
+-- TIMINGS (seconds):
+--   runs: ['0.000044', '0.000040', '0.000041', '0.000033', '0.000033']
+--   mean: 0.000038, median: 0.000040, min: 0.000033, max: 0.000044
+
+-- QUERY: Join inventory/models/manufacturers (price>50k & hp>300)
+-- SQL: SELECT COUNT(*) FROM Inventory i JOIN Car_Models cm ON i.model_id = cm.model_id JOIN Manufacturers m ON cm.manufacturer_id = m.manufacturer_id WHERE i.price > 50000 AND cm.horsepower > 300
+-- EXPLAIN QUERY PLAN:
+--   6 | 0 | 202 | SEARCH i USING INDEX idx_inventory_price (price>?)
+--   10 | 0 | 45 | SEARCH cm USING INTEGER PRIMARY KEY (rowid=?)
+--   15 | 0 | 45 | SEARCH m USING INTEGER PRIMARY KEY (rowid=?)
+-- TIMINGS (seconds):
+--   runs: ['0.000985', '0.000912', '0.000887', '0.000947', '0.000984']
+--   mean: 0.000943, median: 0.000947, min: 0.000887, max: 0.000985
+
+-- QUERY: Model+Status filter (model_id=1, Available)
+-- SQL: SELECT COUNT(*) FROM Inventory WHERE model_id = 1 AND status = 'Available'
+-- EXPLAIN QUERY PLAN:
+--   3 | 0 | 53 | SEARCH Inventory USING COVERING INDEX idx_inventory_model_status (model_id=? AND status=?)
+-- TIMINGS (seconds):
+--   runs: ['0.000040', '0.000035', '0.000041', '0.000032', '0.000031']
+--   mean: 0.000036, median: 0.000035, min: 0.000031, max: 0.000041
+
+
+################################################################################
+# SQLite Benchmark Results
+# Generated: 2026-06-03 15:00:38 UTC
+
+SQLite Benchmark Results - 2026-06-03 15:00:38 UTC
+
+-- QUERY: Price range 30k-50k
+-- SQL: SELECT COUNT(*) FROM Inventory WHERE price BETWEEN 30000 AND 50000
+-- EXPLAIN QUERY PLAN:
+--   3 | 0 | 147 | SEARCH Inventory USING COVERING INDEX idx_inventory_price (price>? AND price<?)
+-- TIMINGS (seconds):
+--   runs: ['0.000061', '0.000045', '0.000040', '0.000039', '0.000036']
+--   mean: 0.000044, median: 0.000040, min: 0.000036, max: 0.000061
+
+-- QUERY: VIN exact lookup
+-- SQL: SELECT * FROM Inventory WHERE vin = 'VIN000000000000001'
+-- EXPLAIN QUERY PLAN:
+--   3 | 0 | 39 | SEARCH Inventory USING INDEX sqlite_autoindex_Inventory_1 (vin=?)
+-- TIMINGS (seconds):
+--   runs: ['0.000043', '0.000038', '0.000038', '0.000034', '0.000033']
+--   mean: 0.000037, median: 0.000038, min: 0.000033, max: 0.000043
+
+-- QUERY: Join inventory/models/manufacturers (price>50k & hp>300)
+-- SQL: SELECT COUNT(*) FROM Inventory i JOIN Car_Models cm ON i.model_id = cm.model_id JOIN Manufacturers m ON cm.manufacturer_id = m.manufacturer_id WHERE i.price > 50000 AND cm.horsepower > 300
+-- EXPLAIN QUERY PLAN:
+--   6 | 0 | 202 | SEARCH i USING INDEX idx_inventory_price (price>?)
+--   10 | 0 | 45 | SEARCH cm USING INTEGER PRIMARY KEY (rowid=?)
+--   15 | 0 | 45 | SEARCH m USING INTEGER PRIMARY KEY (rowid=?)
+-- TIMINGS (seconds):
+--   runs: ['0.000991', '0.001048', '0.000957', '0.001148', '0.000977']
+--   mean: 0.001024, median: 0.000991, min: 0.000957, max: 0.001148
+
+-- QUERY: Model+Status filter (model_id=1, Available)
+-- SQL: SELECT COUNT(*) FROM Inventory WHERE model_id = 1 AND status = 'Available'
+-- EXPLAIN QUERY PLAN:
+--   3 | 0 | 53 | SEARCH Inventory USING COVERING INDEX idx_inventory_model_status (model_id=? AND status=?)
+-- TIMINGS (seconds):
+--   runs: ['0.000040', '0.000036', '0.000035', '0.000035', '0.000031']
+--   mean: 0.000035, median: 0.000035, min: 0.000031, max: 0.000040
+

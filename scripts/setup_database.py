@@ -12,8 +12,14 @@ import sys
 def create_database():
     """Create and populate SQLite3 database"""
     
-    db_path = "/Users/dariofriskan/Desktop/Lucruri/Master/AD/AD Project/car_dealership.db"
-    sql_file = "/Users/dariofriskan/Desktop/Lucruri/Master/AD/AD Project/CarDealership_Database.sql.sqlite"
+    # Resolve project-relative paths (script will be moved to `scripts/`)
+    SCRIPT_DIR = Path(__file__).resolve().parent
+    PROJECT_ROOT = SCRIPT_DIR.parent
+    DATA_DIR = PROJECT_ROOT / 'data'
+    SQL_DIR = PROJECT_ROOT / 'sql'
+
+    db_path = DATA_DIR / 'car_dealership.db'
+    sql_file = SQL_DIR / 'CarDealership_Database.sql.sqlite'
     
     print("=" * 70)
     print("CAR DEALERSHIP DATABASE - SETUP & TESTING")
@@ -21,7 +27,7 @@ def create_database():
     print()
     
     # Check if SQL file exists
-    if not os.path.exists(sql_file):
+    if not sql_file.exists():
         print(f"❌ Error: SQL file not found at {sql_file}")
         return False
     
@@ -30,14 +36,14 @@ def create_database():
     print()
     
     # Remove existing database if it exists
-    if os.path.exists(db_path):
+    if db_path.exists():
         print("⚠️  Existing database found, removing...")
-        os.remove(db_path)
+        db_path.unlink()
     
     try:
         # Create connection
         print("🔨 Creating database...")
-        conn = sqlite3.connect(db_path)
+        conn = sqlite3.connect(str(db_path))
         cursor = conn.cursor()
         
         # Read and execute SQL file
@@ -56,13 +62,13 @@ def create_database():
         print()
         
         # Test the database
-        return test_database(conn)
+        return test_database(conn, db_path)
         
     except Exception as e:
         print(f"❌ Error: {str(e)}")
         return False
 
-def test_database(conn):
+def test_database(conn, db_path=None):
     """Run tests on the database"""
     
     cursor = conn.cursor()
@@ -174,7 +180,8 @@ def test_database(conn):
         print()
         print("📚 HOW TO USE THE DATABASE:")
         print("-" * 70)
-        print("1. Open terminal: sqlite3 car_dealership.db")
+        db_display = db_path if db_path is not None else 'data/car_dealership.db'
+        print(f"1. Open terminal: sqlite3 {db_display}")
         print("2. Try these queries:")
         print("   - SELECT COUNT(*) FROM Inventory;")
         print("   - SELECT * FROM Car_Models LIMIT 5;")

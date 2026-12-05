@@ -189,6 +189,19 @@ EXAMPLE: Find cars acquired in the last 30 days
 
 ---
 
+## Benchmarks & Evidence
+
+-- **Benchmark files:** [../outputs/benchmarks/sqlite_benchmark_results.txt](../outputs/benchmarks/sqlite_benchmark_results.txt) — EXPLAIN outputs and timing samples; [../outputs/benchmarks/stress_test_results.txt](../outputs/benchmarks/stress_test_results.txt) — stress test summary (100k DB).
+-- **Appended evidence:** `../sql/CarDealership_Database.sql.sqlite` contains the captured EXPLAIN plans and benchmark blocks appended directly into the SQL script for submission review.
+- **Key stress test metrics (SQLite, 100k Inventory):**
+  - Reads: 1600 samples — mean 0.011424s, median 0.000350s
+  - Mixed ops: 800 samples — mean 0.004963s, median 0.000019s
+  - Cold read: 0.002484s; Warm read: 0.001222s
+- **How to reproduce (quick):**
+  - `python3 ../scripts/benchmark_sqlite.py` — run representative query benchmarks (writes to `../outputs/benchmarks/sqlite_benchmark_results.txt`).
+  - `python3 ../scripts/stress_test_sqlite.py` — creates `../data/car_dealership_stress.db` (~100k rows) and writes `../outputs/benchmarks/stress_test_results.txt`.
+  - See `BENCHMARK_README.md` for full reproduction steps and cache-clearing notes.
+
 ## TECHNICAL SPECIFICATIONS
 
 ### Database System Requirements:

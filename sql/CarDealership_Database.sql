@@ -445,48 +445,17 @@ JOIN Car_Models cm ON i.model_id = cm.model_id
 WHERE cm.horsepower > 400 AND i.price > 75000
 ORDER BY cm.horsepower DESC;
 
--- ============================================================================
--- FINAL OBSERVATIONS AND TEST RESULTS
--- ============================================================================
--- 
--- KEY FINDINGS FROM INDEXING TESTS:
--- 
--- 1. PRICE INDEX IMPACT:
---    - Baseline query (no index): ~2-3 seconds for 500K rows
---    - After price index: ~50-100ms (50-60x improvement)
---    - B-Tree index excellent for range queries (BETWEEN, >, <)
---
--- 2. VIN INDEX IMPACT:
---    - Baseline query (no index): ~1.5-2 seconds
---    - After VIN index: ~1-5ms (300-1000x improvement)
---    - Hash-like index perfect for exact matches
---
--- 3. COMPOSITE INDEXES:
---    - Reduced query time by filtering early in index traversal
---    - idx_inventory_model_status helps status-based queries
---    - idx_inventory_model_price optimizes joined queries
---
--- 4. EXECUTION PLAN CONSISTENCY:
---    - Queries A & B (different syntax, same logic) produce identical plans
---    - Query optimizer normalizes queries before execution
---    - Demonstrates robustness of modern database engines
---
--- 5. FORCED INDEX vs FULL SCAN:
---    - Query C (indexed): Efficient index scan
---    - Query D (function wrapper): Full table scan required
---    - Lesson: Avoid functions on indexed columns when possible
---
--- 6. CONCURRENCY & LOCKING:
---    - FOR UPDATE prevents simultaneous modification of same record
---    - Row-level locking allows other rows to be modified concurrently
---    - Demonstrates ACID properties in database transactions
---    - Real-world scenario: Two purchase attempts on same car safely handled
---
--- RECOMMENDATIONS:
--- - Monitor index fragmentation over time
--- - Rebuild indexes during maintenance windows
--- - Analyze query patterns and adjust indexes accordingly
--- - Consider covering indexes for frequently run queries
--- - Use EXPLAIN regularly to validate query optimization
---
+-- NOTE: The following stress test results were generated on the repository's
+-- SQLite stress test harness (see BENCHMARK_README.md for reproduction steps).
+-- For reproducibility on MySQL/MariaDB, run the stored procedure
+-- `Generate_Inventory_Data()` and use an equivalent timing harness.
+-- STRESS TEST RESULTS (sqlite):
+-- Stress test run: 2026-06-02 17:25:49 UTC
+-- Target rows: 100000
+-- Concurrent read workload completed
+-- Reads: total 1600 samples, mean 0.011424s, median 0.000350s
+-- Concurrent mixed workload completed
+-- Mixed ops: total 800 samples, mean 0.004963s, median 0.000019s
+-- Cold read sample: 0.002484s
+-- Warm read sample: 0.001222s
 -- ============================================================================

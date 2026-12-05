@@ -1,0 +1,40 @@
+
+################################################################################
+Stress test run: 2026-06-02 17:25:49 UTC
+Target rows: 100000
+Concurrent read workload completed
+Reads: total 1600 samples, mean 0.011424s, median 0.000350s
+Concurrent mixed workload completed
+Mixed ops: total 800 samples, mean 0.004963s, median 0.000019s
+Cold read sample: 0.002484s
+Warm read sample: 0.001222s
+
+################################################################################
+Stress test run: 2026-06-02 18:36:29 UTC
+Target rows: 100000
+Concurrent read workload completed
+Reads: total 1600 samples, mean 0.011302s, median 0.000365s
+Concurrent mixed workload completed
+Mixed ops: total 800 samples, mean 0.004138s, median 0.000033s
+Cold read sample: 0.002970s
+Warm read sample: 0.001364s
+
+################################################################################
+Stress test run: 2026-06-02 19:12:35 UTC
+Target rows: 100000
+Concurrent read workload completed
+Reads: total 1600 samples, mean 0.011174s, median 0.000204s
+Concurrent mixed workload completed
+Mixed ops: total 800 samples, mean 0.005706s, median 0.000040s
+Cold read sample: 0.002143s
+Warm read sample: 0.000851s
+
+################################################################################
+Stress test run: 2026-06-03 15:00:47 UTC
+Target rows: 100000
+Concurrent read workload completed
+Reads: total 1600 samples, mean 0.011867s, median 0.000328s
+Concurrent mixed workload completed
+Mixed ops: total 800 samples, mean 0.006612s, median 0.000018s
+Cold read sample: 0.002508s
+Warm read sample: 0.001162s

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Car Dealership DB — Presentation</title>
+  <style>
+    body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; margin:0; background:#111; color:#fff}
+    .deck{height:100vh; display:flex; align-items:center; justify-content:center}
+    .slide{width:1000px; max-width:95vw; max-height:90vh; background:#fff; color:#111; padding:30px; box-shadow:0 10px 30px rgba(0,0,0,.6); border-radius:8px; overflow:auto}
+    h1,h2{margin:0 0 12px}
+    .visual{display:flex;flex-direction:column;align-items:center}
+    .visual img{max-width:100%; height:auto; border:1px solid #ddd; box-shadow:0 6px 20px rgba(0,0,0,.08)}
+    .caption{font-size:13px;color:#444;margin-top:8px}
+    .nav{position:fixed; left:20px; bottom:20px; display:flex; gap:8px}
+    .btn{background:#0284c7;color:#fff;border:none;padding:10px 14px;border-radius:6px;cursor:pointer}
+    pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:6px;overflow:auto}
+    .links a{color:#0366d6}
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <article class="slide" id="slide-0" data-index="0">
+      <h1>Car Dealership DB — Performance & Indexing</h1>
+      <h2>One-page summary</h2>
+      <p>Objective: demonstrate indexing and performance improvements on a realistic inventory schema with reproducible benchmarks and evidence.</p>
+      <ul>
+        <li>Datasets: SQLite 5k (<code>data/car_dealership.db</code>) and stress DB 100k (<code>data/car_dealership_stress.db</code>).</li>
+        <li>Indexes: price, vin, model+status, model+price, acquisition_date.</li>
+        <li>Benchmarks: query EXPLAINs + timings and stress workloads. Evidence under <code>../outputs/benchmarks/</code>.</li>
+      </ul>
+      <div style="margin-top:18px" class="links">
+        <a href="reports/PROJECT_STATUS_REPORT.html">Open Project Status Report</a> ·
+        <a href="reports/BENCHMARK_README.md">Benchmark README</a>
+      </div>
+    </article>
+
+    <article class="slide" id="slide-1" data-index="1">
+      <h2>Schema Diagram</h2>
+      <div class="visual">
+        <img src="../outputs/visualizations/01_schema_diagram.png" alt="Schema Diagram">
+        <div class="caption">Figure: Schema showing Manufacturers → Car_Models → Inventory → Sales</div>
+      </div>
+    </article>
+
+    <article class="slide" id="slide-2" data-index="2">
+      <h2>Index Strategies & Use Cases</h2>
+      <div class="visual">
+        <img src="../outputs/visualizations/06_index_types.png" alt="Index Types">
+        <div class="caption">Index types and expected benefits (price, vin, composite)</div>
+      </div>
+    </article>
+
+    <article class="slide" id="slide-3" data-index="3">
+      <h2>Inventory Distribution</h2>
+      <div class="visual">
+        <img src="../outputs/visualizations/03_inventory_distribution.png" alt="Inventory Distribution">
+        <div class="caption">Breakdown of inventory across manufacturers</div>
+      </div>
+    </article>
+
+    <article class="slide" id="slide-4" data-index="4">
+      <h2>Price Distribution</h2>
+      <div class="visual">
+        <img src="../outputs/visualizations/05_price_distribution.png" alt="Price Distribution">
+        <div class="caption">Histogram of vehicle prices</div>
+      </div>
+    </article>
+
+    <article class="slide" id="slide-5" data-index="5">
+      <h2>Status Breakdown</h2>
+      <div class="visual">
+        <img src="../outputs/visualizations/04_status_breakdown.png" alt="Status Breakdown">
+        <div class="caption">Available vs Reserved vs Sold</div>
+      </div>
+    </article>
+
+    <article class="slide" id="slide-6" data-index="6">
+      <h2>Performance Summary</h2>
+      <div class="visual">
+        <img src="../outputs/visualizations/02_performance_improvement.png" alt="Performance Improvement">
+        <div class="caption">Index performance gains (example)</div>
+      </div>
+    </article>
+
+    <article class="slide" id="slide-7" data-index="7">
+      <h2>Statistics Snapshot</h2>
+      <div class="visual">
+        <img src="../outputs/visualizations/07_statistics_summary.png" alt="Statistics Summary">
+        <div class="caption">Key statistics and benchmark highlights</div>
+      </div>
+    </article>
+
+    <article class="slide" id="slide-8" data-index="8">
+      <h2>Quick Demo Commands</h2>
+      <p>Run these in the project root to reproduce benchmarks:</p>
+      <pre>python3 ../scripts/setup_database.py
+    python3 ../scripts/benchmark_sqlite.py
+    python3 ../scripts/stress_test_sqlite.py
+    /opt/anaconda3/bin/python ../scripts/create_visualizations.py  # if matplotlib missing</pre>
+      <p>Files: <code>../outputs/benchmarks/*.txt</code>, <code>../outputs/visualizations/*.png</code></p>
+    </article>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">◀ Prev</button>
+    <button class="btn" id="next">Next ▶</button>
+    <button class="btn" id="start">Start</button>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let idx = 0;
+    function show(i){
+      slides.forEach(s=>s.style.display='none');
+      slides[i].style.display='block';
+      idx = i;
+    }
+    document.getElementById('prev').addEventListener('click', ()=> show(Math.max(0, idx-1)));
+    document.getElementById('next').addEventListener('click', ()=> show(Math.min(slides.length-1, idx+1)));
+    document.getElementById('start').addEventListener('click', ()=> show(0));
+    document.addEventListener('keydown', (e)=>{
+      if(e.key==='ArrowRight') show(Math.min(slides.length-1, idx+1));
+      if(e.key==='ArrowLeft') show(Math.max(0, idx-1));
+    });
+    // initialize
+    show(0);
+  </script>
+</body>
+</html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Slides — Car Dealership DB</title>
+  <style>
+    html,body{height:100%;margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#111;color:#fff}
+    .slide{display:none;padding:48px;box-sizing:border-box;height:100%;}
+    .slide.active{display:block}
+    .center{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}
+    h1{font-size:34px;margin-bottom:8px;color:#7dd3fc}
+    h2{font-size:22px;color:#93c5fd}
+    p,li,pre{color:#e6eef8}
+    ul{margin-left:18px}
+    img{max-width:86%;max-height:62vh;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,0.6)}
+    .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:rgba(0,0,0,0.45);padding:8px 12px;border-radius:999px}
+    button{background:#0ea5e9;border:0;padding:8px 12px;color:#022c43;border-radius:6px;margin:0 6px;cursor:pointer}
+    #pos{color:#e6eef8;margin:0 8px}
+    .code{background:#0b1220;padding:12px;border-radius:6px;font-family:monospace;font-size:13px;overflow:auto}
+  </style>
+</head>
+<body>
+
+<div id="s0" class="slide active">
+  <div class="center">
+    <h1>Car Dealership DB — Performance & Indexing</h1>
+    <p style="max-width:900px;text-align:center">Reproducible benchmarks, execution plans, and stress testing for the course assignment. Use arrow keys or buttons below to navigate.</p>
+    <p style="margin-top:18px;color:#c7f9ff">Open the full report: <a href="reports/PROJECT_STATUS_REPORT.html" style="color:#a7f3d0">PROJECT_STATUS_REPORT.html</a></p>
+  </div>
+</div>
+
+<div id="s1" class="slide">
+  <div class="center">
+    <h2>Schema Diagram</h2>
+    <img src="outputs/visualizations/01_schema_diagram.png" alt="Schema">
+    <p class="small">Figure: Relationships between Manufacturers, Car_Models, Inventory, Sales</p>
+  </div>
+</div>
+
+<div id="s2" class="slide">
+  <div style="padding:36px;">
+    <h2>Index Strategy</h2>
+    <ul>
+      <li><strong>idx_inventory_price</strong> — price range queries (B-Tree)</li>
+      <li><strong>idx_inventory_vin</strong> — unique VIN lookups</li>
+      <li><strong>idx_inventory_model_status</strong> — model + availability filters</li>
+      <li><strong>idx_inventory_model_price</strong> — model + price for joined queries</li>
+      <li><strong>idx_inventory_acquisition_date</strong> — time-based queries</li>
+    </ul>
+    <p class="code" style="margin-top:14px">Files: <a href="../sql/CarDealership_Database.sql.sqlite" style="color:#a7f3d0">CarDealership_Database.sql.sqlite</a> &nbsp;|&nbsp; <a href="../sql/CarDealership_Database.sql" style="color:#a7f3d0">CarDealership_Database.sql</a></p>
+  </div>
+</div>
+
+<div id="s3" class="slide">
+  <div style="padding:36px;">
+    <h2>Benchmarks — Representative Results</h2>
+    <div class="code">
+      Price-range (5k DB): mean ~0.00010s
+      VIN lookup (5k DB): mean ~0.00013s
+      Join (5k DB): mean ~0.00133s
+    </div>
+    <p style="margin-top:12px">Full results: <a href="../outputs/benchmarks/sqlite_benchmark_results.txt" style="color:#a7f3d0">outputs/benchmarks/sqlite_benchmark_results.txt</a></p>
+  </div>
+</div>
+
+<div id="s4" class="slide">
+  <div class="center">
+    <h2>Performance Improvement</h2>
+    <img src="../outputs/visualizations/02_performance_improvement.png" alt="Performance Improvement">
+  </div>
+</div>
+
+<div id="s5" class="slide">
+  <div class="center">
+    <h2>Inventory Distribution</h2>
+    <img src="../outputs/visualizations/03_inventory_distribution.png" alt="Inventory Distribution">
+  </div>
+</div>
+
+<div id="s6" class="slide">
+  <div class="center">
+    <h2>Status Breakdown</h2>
+    <img src="../outputs/visualizations/04_status_breakdown.png" alt="Status Breakdown">
+  </div>
+</div>
+
+<div id="s7" class="slide">
+  <div class="center">
+    <h2>Price Distribution</h2>
+    <img src="../outputs/visualizations/05_price_distribution.png" alt="Price Distribution">
+  </div>
+</div>
+
+<div id="s8" class="slide">
+  <div class="center">
+    <h2>Index Types</h2>
+    <img src="../outputs/visualizations/06_index_types.png" alt="Index Types">
+  </div>
+</div>
+
+<div id="s9" class="slide">
+  <div class="center">
+    <h2>Statistics Summary</h2>
+    <img src="../outputs/visualizations/07_statistics_summary.png" alt="Statistics Summary">
+  </div>
+</div>
+
+<div id="s10" class="slide">
+  <div style="padding:40px;">
+    <h2>Demo Commands (quick)</h2>
+    <pre class="code"># Create 5k DB
+  python3 ../scripts/setup_database.py
+
+  # Run lightweight benchmark
+  python3 ../scripts/benchmark_sqlite.py
+
+  # Run stress test (~100k DB)
+  python3 ../scripts/stress_test_sqlite.py
+
+  # View results
+  less ../outputs/benchmarks/sqlite_benchmark_results.txt
+  less ../outputs/benchmarks/stress_test_results.txt
+    </pre>
+    <p style="margin-top:12px">See <a href="../reports/BENCHMARK_README.md" style="color:#a7f3d0">BENCHMARK_README.md</a> for reproduction and cache notes.</p>
+  </div>
+</div>
+
+<div id="s11" class="slide">
+  <div class="center">
+    <h2>Packaging & Submission</h2>
+    <p>Attach the SQL scripts, benchmarks, and `outputs/visualizations/` folder. Use the included runbook for reproduction.</p>
+    <p style="margin-top:18px;color:#c7f9ff">Reports folder contains `ONE_PAGE_SUMMARY.md`, `BENCHMARK_README.md`, `DEMO_COMMANDS.md`.</p>
+  </div>
+</div>
+
+<div class="nav">
+  <button id="prev">◀ Prev</button>
+  <span id="pos">1/12</span>
+  <button id="next">Next ▶</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let i = 0;
+  const pos = document.getElementById('pos');
+  function show(n){ slides[i].classList.remove('active'); i = (n + slides.length) % slides.length; slides[i].classList.add('active'); pos.textContent = (i+1) + '/' + slides.length; }
+  document.getElementById('next').onclick = ()=> show(i+1);
+  document.getElementById('prev').onclick = ()=> show(i-1);
+  document.addEventListener('keydown', e => { if(e.key==='ArrowRight') show(i+1); if(e.key==='ArrowLeft') show(i-1); if(e.key==='Home') show(0); if(e.key==='End') show(slides.length-1); });
+  pos.textContent = '1/' + slides.length;
+</script>
+
+</body>
+</html>
